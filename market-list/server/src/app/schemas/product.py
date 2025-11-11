@@ -13,6 +13,15 @@ class ProdutoSchema(BaseModel):
     valor: float
 
 
+class ProdutoUpdateSchema(BaseModel):
+    """Payload para atualização de produtos (U do CRUD)."""
+
+    id: int
+    nome: Optional[str] = None
+    quantidade: Optional[int] = None
+    valor: Optional[float] = None
+
+
 class ProdutoBuscaSchema(BaseModel):
     """Estrutura de busca por produto usando o identificador."""
 
@@ -68,6 +77,7 @@ def apresenta_produtos(produtos: List[Product]) -> dict:
     return {
         "produtos": [
             {
+                "id": produto.id,
                 "nome": produto.nome,
                 "quantidade": produto.quantidade,
                 "valor": produto.valor,

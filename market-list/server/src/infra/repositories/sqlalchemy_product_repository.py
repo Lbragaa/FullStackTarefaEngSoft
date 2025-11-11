@@ -115,3 +115,43 @@ class SqlAlchemyProductRepository(ProductRepository):
             raise
         finally:
             session.close()
+
+    def update_by_id(
+        self,
+        product_id: int,
+        *,
+        nome: str | None = None,
+        quantidade: int | None = None,
+        valor: float | None = None,
+    ) -> Product:
+        session = self._session_factory()
+        try:
+            model = (
+                session.query(ProductModel)
+                .filter(ProductModel.id == product_id)
+                .first()
+            )
+            if not model:
+                # Let use case handle not found consistently
+                raise ValueError("Produto não encontrado")
+
+            if nome is not None:
+                model.nome = nome
+            if quantidade is not None:
+                model.quantidade = quantidade
+            if valor is not None:
+                model.valor = valor
+
+            session.add(model)
+            session.commit()
+            session.refresh(model)
+            return product_mapper.to_domain(model)
+        except IntegrityError:
+            session.rollback()
+            # Re-raise so use case/route can map to 409
+            raise
+        except Exception:
+            session.rollback()
+            raise
+        finally:
+            session.close()

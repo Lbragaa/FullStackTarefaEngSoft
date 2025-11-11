@@ -12,7 +12,7 @@ const getList = async () => {
   })
     .then((response) => response.json())
     .then((data) => {
-      data.produtos.forEach(item => insertList(item.nome, item.quantidade, item.valor))
+      data.produtos.forEach(item => insertList(item.nome, item.quantidade, item.valor, item.id))
     })
     .catch((error) => {
       console.error('Error:', error);
@@ -44,6 +44,7 @@ const postItem = async (inputProduct, inputQuantity, inputPrice) => {
     body: formData
   })
     .then((response) => response.json())
+    .then(() => refreshList())
     .catch((error) => {
       console.error('Error:', error);
     });
@@ -61,6 +62,15 @@ const insertButton = (parent) => {
   let span = document.createElement("span");
   let txt = document.createTextNode("\u00D7");
   span.className = "close";
+  span.appendChild(txt);
+  parent.appendChild(span);
+}
+
+const insertEditButton = (parent) => {
+  let span = document.createElement("span");
+  let txt = document.createTextNode("\u270E"); // ✎
+  span.className = "edit";
+  span.style.marginRight = '8px';
   span.appendChild(txt);
   parent.appendChild(span);
 }
@@ -86,6 +96,63 @@ const removeElement = () => {
       }
     }
   }
+}
+
+const editElement = () => {
+  let edits = document.getElementsByClassName("edit");
+  for (let i = 0; i < edits.length; i++) {
+    edits[i].onclick = function () {
+      let row = this.parentElement.parentElement;
+      const id = row.getAttribute('data-id');
+      const currentName = row.getElementsByTagName('td')[0].innerHTML;
+      const currentQty = row.getElementsByTagName('td')[1].innerHTML;
+      const currentPrice = row.getElementsByTagName('td')[2].innerHTML;
+
+      const name = prompt('Novo nome:', currentName);
+      if (name === null) return; // cancel
+      const qtyStr = prompt('Nova quantidade:', currentQty);
+      if (qtyStr === null) return;
+      const priceStr = prompt('Novo valor:', currentPrice);
+      if (priceStr === null) return;
+
+      const quantity = parseInt(qtyStr, 10);
+      const price = parseFloat(priceStr);
+      if (name === '' || isNaN(quantity) || isNaN(price)) {
+        alert('Valores inválidos.');
+        return;
+      }
+
+      putItem(id, name, quantity, price)
+        .then(() => {
+          row.getElementsByTagName('td')[0].innerHTML = name;
+          row.getElementsByTagName('td')[1].innerHTML = quantity;
+          row.getElementsByTagName('td')[2].innerHTML = price;
+          alert('Atualizado!');
+        })
+        .catch((error) => {
+          console.error('Error:', error);
+          alert('Falha ao atualizar.');
+        });
+    }
+  }
+}
+
+const putItem = async (id, name, quantity, price) => {
+  let url = 'http://127.0.0.1:5000/produto';
+  return fetch(url, {
+    method: 'put',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: Number(id), nome: name, quantidade: Number(quantity), valor: Number(price) })
+  }).then(r => r.json());
+}
+
+const refreshList = () => {
+  const table = document.getElementById('myTable');
+  // remove all rows except the header
+  while (table.rows.length > 1) {
+    table.deleteRow(1);
+  }
+  getList();
 }
 
 /*
@@ -131,19 +198,25 @@ const newItem = () => {
   Função para inserir items na lista apresentada
   --------------------------------------------------------------------------------------
 */
-const insertList = (nameProduct, quantity, price) => {
+const insertList = (nameProduct, quantity, price, id) => {
   var item = [nameProduct, quantity, price]
   var table = document.getElementById('myTable');
   var row = table.insertRow();
+  if (id !== undefined && id !== null) {
+    row.setAttribute('data-id', id);
+  }
 
   for (var i = 0; i < item.length; i++) {
     var cel = row.insertCell(i);
     cel.textContent = item[i];
   }
-  insertButton(row.insertCell(-1))
+  const actionCell = row.insertCell(-1);
+  insertEditButton(actionCell);
+  insertButton(actionCell);
   document.getElementById("newInput").value = "";
   document.getElementById("newQuantity").value = "";
   document.getElementById("newPrice").value = "";
 
   removeElement()
+  editElement()
 }

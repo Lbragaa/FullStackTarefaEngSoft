@@ -33,3 +33,19 @@ class ProductRepository(ABC):
     @abstractmethod
     def add_comment(self, product_id: int, comment: Comment) -> Product:
         """Attach a comment to a product and return the updated product."""
+
+    # Optional extension point; concrete repositories may implement updates.
+    def update_by_id(
+        self,
+        product_id: int,
+        *,
+        nome: str | None = None,
+        quantidade: int | None = None,
+        valor: float | None = None,
+    ) -> Product:
+        """Update fields of a product and return the updated entity.
+
+        Default implementation is not provided; repositories that support
+        updates should override this method.
+        """
+        raise NotImplementedError
