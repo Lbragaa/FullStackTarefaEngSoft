@@ -210,9 +210,9 @@ const insertList = (nameProduct, quantity, price, id) => {
     var cel = row.insertCell(i);
     cel.textContent = item[i];
   }
-  const actionCell = row.insertCell(-1);
-  insertEditButton(actionCell);
-  insertButton(actionCell);
+  // const actionCell = row.insertCell(-1);
+  insertButton(row.insertCell(-1));
+  insertEditButton(row.insertCell(-1));
   document.getElementById("newInput").value = "";
   document.getElementById("newQuantity").value = "";
   document.getElementById("newPrice").value = "";
